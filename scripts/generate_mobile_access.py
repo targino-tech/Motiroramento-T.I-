@@ -62,7 +62,7 @@ print('QR Code gerado com sucesso!')
         subprocess.run(["cp", qr_local_path, qr_artifact_path], check=False)
 
     mobile_user = os.environ.get("MOBILE_VIEWER_USER", "noc.mobile")
-    mobile_pass = os.environ.get("MOBILE_VIEWER_PASSWORD", "NocMobile@2026!")
+    mobile_pass = os.environ.get("MOBILE_VIEWER_PASSWORD", "(definida em MOBILE_VIEWER_PASSWORD no .env)")
 
     print("\n" + "="*70)
     print("🚀 ACESSO REMOTO GRAFANA NOC MASTER 360° (MOBILE / QUALQUER REDE)")
