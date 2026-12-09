@@ -944,7 +944,7 @@ def handle_callback(cb):
     msg_id = cb["message"]["message_id"]
     from_user = cb.get("from", {})
 
-    if not is_authorized(chat_id) or not is_authorized(from_user.get("id")):
+    if not is_authorized(chat_id):
         telegram_api("answerCallbackQuery", {"callback_query_id": cb["id"], "text": "Acesso negado."})
         return
 
