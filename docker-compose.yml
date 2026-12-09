@@ -75,7 +75,7 @@ services:
       ZBX_SERVER_HOST: zabbix-server
       ZBX_SERVER_ACTIVE_HOST: zabbix-server
       ZBX_PASSIVE_ALLOW: "true"
-      ZBX_PASSIVESERVERS: 0.0.0.0/0
+      ZBX_PASSIVESERVERS: zabbix-server
     depends_on:
       - zabbix-server
     networks:
