@@ -12,6 +12,11 @@ if [ -z "$IP" ] || [ -z "$METRIC" ]; then
     exit 0
 fi
 
+# Aceita so IP/hostname simples (evita injecao de opcao no snmpget)
+case "$IP" in
+    -*|*[!A-Za-z0-9.:-]*) echo "0"; exit 0 ;;
+esac
+
 case "$METRIC" in
     pages)
         # OID: 1.3.6.1.2.1.43.10.2.1.4.1.1

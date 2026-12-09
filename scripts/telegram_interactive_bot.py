@@ -16,7 +16,12 @@ import sys, os, time, json, urllib.request, urllib.parse, re, subprocess, socket
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "SEU_BOT_TOKEN_AQUI")
 ZABBIX_URL = os.environ.get("ZABBIX_API_URL", "http://127.0.0.1/api_jsonrpc.php")
-PREFS_FILE = "/home/infra/monitoring/scripts/telegram_preferences.json"
+PREFS_FILE = os.environ.get("TELEGRAM_PREFS_FILE", "/home/infra/monitoring/scripts/telegram_preferences.json")
+# Chats autorizados (IDs separados por virgula). Sem isso, o bot nao responde a ninguem.
+ALLOWED_CHATS = {c.strip() for c in os.environ.get("TELEGRAM_ALLOWED_CHATS", os.environ.get("TELEGRAM_CHAT_ID", "")).split(",") if c.strip()}
+
+def is_authorized(chat_id):
+    return str(chat_id) in ALLOWED_CHATS
 
 DEFAULT_FILTERS = {
     "f_disaster": {"label": "Alertas Desastre (WAN/Borda)", "enabled": True},
@@ -70,7 +75,7 @@ def zbx_call(method, params, auth=None):
         return res["result"]
 
 def get_zbx_auth():
-    return zbx_call("user.login", {"username": "Admin", "password": "zabbix"})
+    return zbx_call("user.login", {"username": os.environ.get("ZABBIX_USER", "Admin"), "password": os.environ.get("ZABBIX_PASS", "zabbix")})
 
 def telegram_api(method, data=None):
     url = f"https://api.telegram.org/bot{TOKEN}/{method}"
@@ -939,6 +944,10 @@ def handle_callback(cb):
     msg_id = cb["message"]["message_id"]
     from_user = cb.get("from", {})
 
+    if not is_authorized(chat_id):
+        telegram_api("answerCallbackQuery", {"callback_query_id": cb["id"], "text": "Acesso negado."})
+        return
+
     # Acknowledge callback immediately in Telegram UI
     telegram_api("answerCallbackQuery", {"callback_query_id": cb["id"]})
 
@@ -1057,6 +1066,9 @@ def handle_message(msg):
     msg_id = msg["message_id"]
     text = msg.get("text", "").strip()
 
+    if not is_authorized(chat_id):
+        return
+
     # AUTO-CLEAN: Delete the user's triggering command to keep chat spotless!
     delete_msg(chat_id, msg_id)
 
@@ -1121,6 +1133,8 @@ def handle_message(msg):
 
 def main():
     load_preferences()
+    if not ALLOWED_CHATS:
+        print("AVISO: defina TELEGRAM_CHAT_ID ou TELEGRAM_ALLOWED_CHATS; o bot vai ignorar todas as mensagens.")
     print("🌾 Enterprise NOC NOC Ultra-Modern Bot Daemon 2.0 iniciado...")
     last_update_id = 0
 

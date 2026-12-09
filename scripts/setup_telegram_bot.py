@@ -51,7 +51,7 @@ def send_telegram_test(token, chat_id):
 
 def configure_zabbix(token, chat_id):
     print("\n[+] Integrando Telegram nas configurações internas do Zabbix...")
-    auth = zbx_call("user.login", {"username": "Admin", "password": "zabbix"})
+    auth = zbx_call("user.login", {"username": os.environ.get("ZABBIX_USER", "Admin"), "password": os.environ.get("ZABBIX_PASS", "zabbix")})
     
     # 1. Atualizar MediaType nativo 97 (Telegram)
     mt = zbx_call("mediatype.get", {"mediatypeids": ["97"], "output": "extend"})[0]
